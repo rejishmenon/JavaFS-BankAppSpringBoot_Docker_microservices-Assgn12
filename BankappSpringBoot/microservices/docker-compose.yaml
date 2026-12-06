@@ -1,0 +1,49 @@
+services:
+  eureka-server:
+    build:
+      context: .
+      dockerfile: Dockerfile.eureka
+    ports:
+      - "8761:8761"
+    environment:
+      EUREKA_HOSTNAME: eureka-server
+
+  accounts-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.accounts
+    ports:
+      - "8081:8081"
+    environment:
+      EUREKA_URL: http://eureka-server:8761/eureka/
+      DB_URL: jdbc:mysql://host.docker.internal:3306/vkydb?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - eureka-server
+
+  deposit-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.deposit
+    ports:
+      - "8082:8082"
+    environment:
+      EUREKA_URL: http://eureka-server:8761/eureka/
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - eureka-server
+
+  withdraw-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.withdraw
+    ports:
+      - "8083:8083"
+    environment:
+      EUREKA_URL: http://eureka-server:8761/eureka/
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - eureka-server

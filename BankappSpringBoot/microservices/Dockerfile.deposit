@@ -1,0 +1,17 @@
+FROM maven:3.9-eclipse-temurin-17 AS build
+WORKDIR /app
+COPY pom.xml .
+COPY eureka-server/pom.xml eureka-server/
+COPY bank-common/pom.xml bank-common/
+COPY accounts-service/pom.xml accounts-service/
+COPY deposit-service/pom.xml deposit-service/
+COPY withdraw-service/pom.xml withdraw-service/
+RUN mvn -q -pl deposit-service -am dependency:go-offline || true
+COPY . .
+RUN mvn -q -pl deposit-service -am package -DskipTests
+
+FROM eclipse-temurin:17-jre
+WORKDIR /app
+COPY --from=build /app/deposit-service/target/deposit-service-1.0.0.jar app.jar
+EXPOSE 8082
+ENTRYPOINT ["java", "-jar", "app.jar"]
